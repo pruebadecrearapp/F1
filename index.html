@@ -393,7 +393,7 @@ function draw(now){
   txt(c>3?'LISTOS':c>0?Math.ceil(c):'¡YA!',W/2+52,83,c>3?14:21,'center',c>0?'#fff':'#39e07a',800)}
  const av=me.spin>0?'¡Trompo!':me.slide>.2?'Se va la cola: soltá':me.under?'Subviraje: frená':Math.abs(me.x)>8&&!(me.x>8&&wrap(me.d)>-45&&wrap(me.d)<190)?'Fuera de pista':me.fuel<=0?'Sin combustible: entrá a boxes':me.fuel<.15?'Poco combustible':'';
  if(me.inPit)pill('BOXES · LÍMITE 80 km/h',54,me.v>22.3?'#ff5a5a':'#35d6e8');if(av)pill(av,106,'#f2b705');
- ifme.pitT>0;txt('CAMBIANDO GOMAS',W/2,H*.6+19,13,'center','#fff',700);g.fillStyle='#39e07a';g.fillRect(W/2-96,H*.6+28,192*(1-me.pitT/me.pitDur),8)}if(now<msgT)pill(msg,142,'#ff5a5a');if(me.fin)pill('Bandera a cuadros',178,'#fff');
+ ifme.pitT>0;txt('CAMBIANDO GOMAS',W/2,H*.6+19,13,'center','#fff',700);g.fillStyle='#39e07a';g.fillRect(W/2-96,H*.6+28,192*(1-me.pitT/me.pitDur),8)if(now<msgT)pill(msg,142,'#ff5a5a');if(me.fin)pill('Bandera a cuadros',178,'#fff');
  if(K.t||me.fin)table(now);
 }
 enterWalk();
