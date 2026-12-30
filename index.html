@@ -67,7 +67,7 @@ summary{cursor:pointer;font-weight:700}
 <label>Color de la tapa</label><div id="ecol"></div>
 <p id="epts"></p><button id="edev"></button><button id="esave">Guardar y usar</button>
 </details>
-<button id="go">Estoy listo</button><button id="walkb">Volver a boxes</button><div id="join"><button id="mk">Crear sala</button><input id="code" placeholder="Código o enlace" aria-label="Código de sala"><button id="jn">Unirse</button></div><div id="inroom" style="display:none"><b id="big"></b><button id="cp">Copiar enlace</button><button id="lv">Salir / Modo solo</button></div><p id="net">Modo solo con bots.</p><div id="riv"></div>
+<button id="go">Estoy listo</button><button id="walkb">Volver a boxes</button><button id="hangarb" style="background:#453a7a">Ir al hangar</button><div id="join"><button id="mk">Crear sala</button><input id="code" placeholder="Código o enlace" aria-label="Código de sala"><button id="jn">Unirse</button></div><div id="inroom" style="display:none"><b id="big"></b><button id="cp">Copiar enlace</button><button id="lv">Salir / Modo solo</button></div><p id="net">Modo solo con bots.</p><div id="riv"></div>
 
 </div></div>
 <div id="pad"><button data-k="l">◀</button><button data-k="r">▶</button><button data-k="c">Cámara</button><button data-k="d">DRS</button><button data-k="t">Tabla</button><button data-k="b">Freno</button><button data-k="a">Gas</button></div>
@@ -105,6 +105,17 @@ document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.k;b.onpoi
 const COL=['#D94A7B','#A81E27','#0F5B4E','#1F4E8C','#C9702E','#C9A23A','#6A4C93','#E6E4DF'];EQ.forEach((e,i)=>e[1]=COL[i]);
 const PARTS={color:['Color de carrocería',COL,[200,150,44,50]],ala:['Alerón trasero',['Bajo: más punta','Medio','Alto: más agarre'],[130,232,140,45]],motor:['Motor',['Equilibrado','Potente: acelera más','Aerodinámico: más punta'],[170,200,60,32]],gomas:['Gomas',['Blandas: más agarre','Medias','Duras: menos roce','Lluvia: agarre en agua'],[92,180,48,75]],nariz:['Trompa',['Clásica','Afilada: menos aire'],[175,25,50,85]]};
 let cfg={color:0,ala:1,motor:0,gomas:1,nariz:0},part='color',ready=false;
+try{
+  const hs=JSON.parse(localStorage.getItem('gp-setup'));
+  if(hs){
+    if([0,1,2].includes(hs.rwing)) cfg.ala=hs.rwing;
+    if([0,1,2].includes(hs.motor)) cfg.motor=hs.motor;
+    if([0,1,2].includes(hs.fwing)) cfg.nariz=hs.fwing==0?1:0;
+    if(Array.isArray(hs.names)) $('res').textContent='Setup cargado del hangar:\n'+hs.names.join(' · ');
+  }
+}catch(_){}
+function openHangar(){location.href='hangar.html'}
+$('hangarb').onclick=openHangar;
 function top2(c,col,cf,x,y,k){
  c.save();c.translate(x,y);c.scale(k,k);c.lineWidth=4;c.strokeStyle='#111';c.lineJoin='round';
  const r=(a,b,w,h,f,q=8)=>{c.fillStyle=f;c.beginPath();c.roundRect(a,b,w,h,q);c.fill();c.stroke()};
