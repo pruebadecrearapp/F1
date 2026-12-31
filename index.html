@@ -206,7 +206,7 @@ function table(now){const rows=[['Pos','Piloto','Tiempo','Mejor v.','Dif.','Pen.
  rows.forEach((r,i)=>{g.fillStyle=r[6]?'#ffd23f':'#fff';[0,.09,.36,.52,.69,.87].forEach((c,j)=>g.fillText(j==1?clip(r[j],.25*w):r[j],x+10+c*w,y+24+i*24))})}
 const curv=d=>{const q=((d/SEG)%N+N)%N,i=q|0,f=q-i;return CURV[i%N]*(1-f)+CURV[(i+1)%N]*f};
 function pitGo(n){if(!me.canPit||me.pitT>0||me.pitDone)return;me.next=n;play('pit');me.pitDur=me.pitT=2.8+(me.dmg>.35||me.fuel<.35?1.5:0)}
-const CURVE_PUSH=0; // 0 = sin empuje en curva · 0.35 = arcade suave · 1 = inercia realista
+const CURVE_PUSH=1; // 1 = el auto va derecho en el mundo real y vos doblás con A/D
 
 function step(dt,now){
  const{ala,motor:m,nariz}=cfg,gm=me.tyre,k=curv(me.d),grade=trackGrade(me.d),Q=perf(cfg,prog.up,gm),eng=cfg.eng;
