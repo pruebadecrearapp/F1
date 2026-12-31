@@ -90,21 +90,24 @@ button:disabled{opacity:.4}
 <script src="parts/front-wing.js"></script><script src="parts/rear-wing.js"></script>
 <script src="parts/floor.js"></script><script src="parts/diffuser.js"></script>
 <script src="parts/suspension.js"></script><script src="parts/brakes.js"></script><script src="parts/gearbox.js"></script>
-<script src="hangar-map.js?v=3"></script>
+<script src="hangar-map.js?v=4"></script>
 <script>
 const T=THREE,$=id=>document.getElementById(id);
 const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.5));document.body.prepend(R.domElement);
 const S=new T.Scene();S.background=new T.Color('#8bc5e9');
-const skyCanvas=document.createElement('canvas');skyCanvas.width=8;skyCanvas.height=512;
+const skyCanvas=document.createElement('canvas');skyCanvas.width=1024;skyCanvas.height=512;
 const skyCtx=skyCanvas.getContext('2d'),skyGradient=skyCtx.createLinearGradient(0,0,0,512);
-skyGradient.addColorStop(0,'#17345f');skyGradient.addColorStop(.45,'#4f9ed2');skyGradient.addColorStop(.72,'#b8d9e9');skyGradient.addColorStop(1,'#7ba8bd');
-skyCtx.fillStyle=skyGradient;skyCtx.fillRect(0,0,8,512);
-const skyDome=new T.Mesh(new T.SphereGeometry(450,32,20),new T.MeshBasicMaterial({map:new T.CanvasTexture(skyCanvas),side:T.BackSide,depthWrite:false}));
-skyDome.position.set(68,0,-78);skyDome.frustumCulled=false;skyDome.renderOrder=-1000;skyDome.raycast=()=>{};S.add(skyDome);
+skyGradient.addColorStop(0,'#17345f');skyGradient.addColorStop(.3,'#4f9ed2');skyGradient.addColorStop(.5,'#cfe3f0');skyGradient.addColorStop(1,'#7ba8bd');
+skyCtx.fillStyle=skyGradient;skyCtx.fillRect(0,0,1024,512);
+const puff=(x,y,r,c)=>{for(const d of [-1024,0,1024]){const g=skyCtx.createRadialGradient(x+d,y,0,x+d,y,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(255,255,255,0)');skyCtx.fillStyle=g;skyCtx.fillRect(x+d-r,y-r,r*2,r*2)}};
+puff(300,120,70,'rgba(255,240,190,1)');
+for(let i=0;i<34;i++){const cx=Math.random()*1024,cy=130+Math.random()*105,w=10+Math.random()*20;for(let k=0;k<14;k++)puff(cx+(Math.random()-.5)*w*5,cy+(Math.random()-.5)*w*.7,w*(.5+Math.random()*.7),'rgba(255,255,255,.55)')}
+const skyDome=new T.Mesh(new T.SphereGeometry(450,32,20),new T.MeshBasicMaterial({map:new T.CanvasTexture(skyCanvas),side:T.BackSide,depthWrite:false,fog:false}));
+skyDome.position.set(68,0,-78);skyDome.frustumCulled=false;skyDome.renderOrder=-1000;skyDome.raycast=()=>{};S.add(skyDome);S.fog=new T.Fog('#c9deec',160,620);
 const C=new T.PerspectiveCamera(70,1,.1,700);C.rotation.order='YXZ';
 function size(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}addEventListener('resize',size);size();
-S.add(new T.HemisphereLight('#f4f7ff','#60656c',.85));
-const sun=new T.DirectionalLight('#fff',.45);sun.position.set(10,20,5);S.add(sun);
+S.add(new T.HemisphereLight('#e3efff','#6e665a',.82));
+const sun=new T.DirectionalLight('#ffe8c2',.65);sun.position.set(10,20,5);S.add(sun);
 const spot=new T.PointLight('#fff',.6,14);spot.position.set(24,4.5,-14);S.add(spot);
 const M=(c,r=.5,m=0,o=1)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,transparent:o<1,opacity:o});
 const carbon=M('#25282d',.45,.2),alu=M('#c3c8ce',.35,.8),rubber=M('#111214',.9),glass=M('#bfe3ff',.1,0,.18),wall=M('#3a3f46',.8),acc=M('#f2c200',.4),white=M('#eee'),red=M('#c8372d');
@@ -345,7 +348,7 @@ box(S,2,.2,2.2,carbon,31,3,28.8);solid(31,28.8,2,2.2,2.9,3.1);
 solid(24,27,12,6,2.9,3.1);solid(24,24,12,.1,3.1,6.1);
 for(const [x,n,d] of [[18,27,6],[30,25.8,3.6]]){box(S,.08,1.1,d,glass,x,3.65,n);box(S,.1,.08,d,alu,x,4.2,n);solid(x,n,.15,d,3.1,6.1)}
 for(const n of [29,25.5,22])for(const x of [36,39,42,45])solid(x,n,2.6,1,0,3.4);
-for(const [x,n,w,d,h] of [[37.6,4,2.4,2.1,1.5],[41.4,2.9,2.9,1.6,2.5],[44,9.3,3.6,.7,1.3],[45,4,1.2,2.4,1.7],[38,8.8,.7,1.6,1.2]])solid(x,n,w,d,0,h);
+for(const [x,n,w,d,h] of [[37.6,4,2.4,2.1,1.5],[41.4,2.9,2.9,1.6,2.5],[44,9.3,3.6,.7,1.3],[45,4,1.2,2.4,1.7],[38,8.8,.7,1.6,1.2]])for(const [sx,sn] of SLOT_POS)solid(sx<68?x:136-x,n+sn-15,w,d,0,h);
 solid(46.8,22,1,5,0,1);for(const x of [17,31])solid(x,20.5,1,.6,0,1.5);P.forEach(p=>solid(p[3],p[5],STW[p[0]],STD[p[0]],0,p[4]));
 for(const [x,n] of SLOT_POS){
  for(const dx of [-24,24])for(const dn of [-9.5,9.5])solid(x+dx,n+dn,.3,11,0,5.8);
