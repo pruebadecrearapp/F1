@@ -354,9 +354,15 @@ const rubber=i=>{let k=0;for(let o=-3;o<4;o++)k+=Math.abs(CURV[(i+o+N)%N]);retur
  mul=new T.MeshBasicMaterial({vertexColors:true,side:2,blending:T.MultiplyBlending,transparent:true,depthWrite:false,fog:false,toneMapped:false});
 [[-3.4,-1],[-1,1.4]].forEach(([a,b])=>ribbon(a,b,.012,(i,x)=>x==-1?new T.Color().setScalar(1-rubber(i)):'#ffffff',mul,true));
 const paintM=lam(wearT),grassM=lam(grassT),gravelM=lam(gravelT);
-const terrainM=lam(grassT),terrainLift=(d,x,p)=>{const t=Math.max(0,Math.min(1,(Math.abs(x)-8)/62));return-p.y*t*t*(3-2*t)};
-const groundAt=(d,x)=>{const p=at(d,x);p.y+=-.28+terrainLift(d,x,p);return p};
-ribbon(-70,70,-.28,()=>track.terrain,terrainM,true,terrainLift);
+// Terreno: una sola función de altura para la malla y los objetos
+const HS=P.map((p,i)=>[p[0],p[1],elevationAt(i*SEG)]),
+ terrainH=(X,Z)=>{let hi=-99,lo=99;for(const[a,b,e]of HS){const r=Math.sqrt((X-a)*(X-a)+(Z-b)*(Z-b));hi=Math.max(hi,e-Math.max(0,r-14)*.5);lo=Math.min(lo,e+Math.max(0,r-24)*.5)}return Math.min(lo,Math.max(hi,0))};
+const groundAt=(d,x)=>{const p=at(d,x);p.y=terrainH(p.x,p.z)-.28;return p};
+{const X=P.map(p=>p[0]),Z=P.map(p=>p[1]),w=Math.max(...X)-Math.min(...X)+520,h=Math.max(...Z)-Math.min(...Z)+520,
+ g=new T.PlaneGeometry(w,h,Math.ceil(w/10),Math.ceil(h/10)).rotateX(-Math.PI/2).translate((Math.max(...X)+Math.min(...X))/2,0,(Math.max(...Z)+Math.min(...Z))/2),q=g.attributes.position,u=g.attributes.uv;
+ for(let i=0;i<q.count;i++){const x=q.getX(i),z=q.getZ(i);q.setY(i,terrainH(x,z)-.28);u.setXY(i,x/8,z/8)}
+ g.computeVertexNormals();scene.add(new T.Mesh(g,new T.MeshLambertMaterial({color:track.terrain,map:grassT})))}
+[-1,1].forEach(s=>ribbon(...[12.8*s,14.6*s].sort((a,b)=>a-b),-.03,()=>track.terrain,terrainM,true,(d,x)=>Math.abs(x)>13?-1.8:0)); // faldones
 [-7.6,7.6].forEach(x=>ribbon(x-.15,x+.15,.03,()=>'#E6E4DF',paintM));
 [-8.6,8.6].forEach(x=>{ribbon(x-.6,x+.6,.06,i=>Math.abs(CURV[i])<.004?'#638A4C':i%2?'#E6E4DF':'#B83B3B',paintM)});
 [-11,11].forEach(x=>{ribbon(x-1.8,x+1.8,-.02,()=>'#638A4C',grassM);ribbon(x-1.8,x+1.8,-.01,i=>Math.abs(CURV[i])>.007?'#BFAA82':'#638A4C',gravelM)});
@@ -370,7 +376,7 @@ function wall(x,y1,y2,col,m){const v=[],c=[],u=[],k=new T.Color(col);for(let i=0
  const q=new T.BufferGeometry();[['position',v,3],['color',c,3],['uv',u,2]].forEach(([n,a,z])=>q.setAttribute(n,new T.Float32BufferAttribute(a,z)));q.computeVertexNormals();scene.add(new T.Mesh(q,m||new T.MeshLambertMaterial({vertexColors:true,side:2})))}
 const rail=new T.MeshStandardMaterial({color:'#A3ABB2',map:railT,envMapIntensity:.7,metalness:.35,roughness:.45,side:2});
 [-13,13].forEach(x=>{wall(x,.3,.65,'#A3ABB2',rail);wall(x,.8,1.15,'#A3ABB2',rail);wall(x,1.2,3.8,'#ffffff',netM);wall(x,3.8,3.9,'#6b707a')});
-const ground=new T.Mesh(new T.PlaneGeometry(12000,12000),new T.MeshLambertMaterial({color:'#4F7344',map:(()=>{const t=grassT.clone();t.repeat.set(1500,1500);t.needsUpdate=true;TEX.push(t);return t})()}));ground.rotation.x=-Math.PI/2;ground.position.y=-.2;scene.add(ground);
+const ground=new T.Mesh(new T.PlaneGeometry(12000,12000),new T.MeshLambertMaterial({color:'#4F7344',map:(()=>{const t=grassT.clone();t.repeat.set(1500,1500);t.needsUpdate=true;TEX.push(t);return t})()}));ground.rotation.x=-Math.PI/2;ground.position.y=Math.min(0,...HS.map(s=>s[2]))-.5;scene.add(ground);
 const put=(geo,m,d,x,y,onTerrain=false)=>{const p=onTerrain?groundAt(d,x):at(d,x),o=new T.Mesh(geo,m);o.position.set(p.x,p.y+y,p.z);o.rotation.y=-p.h;scene.add(o);return o},
  box=(l,h,w,c,d,x,y,onTerrain=false)=>put(new T.BoxGeometry(l,h,w),mat(c),d,x,y,onTerrain),
  clear=p=>P.every(q=>(q[0]-p.x)**2+(q[1]-p.z)**2>220),dummy=new T.Object3D(),
@@ -408,7 +414,7 @@ for(let i=0;i<=7;i++)box(4,4.7,9,'#CFCAC0',PIT0+i*12,27.5,2.35);
 EQ.forEach(([name,col],i)=>{const d=PIT0+i*12+6;
  box(12,4.7,.4,'#4a4c55',d,32,2.35);box(12,.1,9,'#596068',d,27.5,0);box(12,3.6,9.4,'#CFCAC0',d,27.4,6.4);box(12,.5,10.6,'#8E3B33',d,27,8.4);
  [-3,3].forEach(o=>box(2.6,1.8,.1,'#5b86a8',d+o,22.65,6.6));put(new T.PlaneGeometry(8,1),sign(name,col),d,22.6,5).rotation.y+=Math.PI;
- box(1.8,1,.8,col,d-2.8,30.8,.5);[-3,3].forEach(o=>{const m=makeMan(col),p=at(d+o,29.3);m.position.set(p.x,0,p.z);m.rotation.y=Math.PI-p.h;scene.add(m)})});
+ box(1.8,1,.8,col,d-2.8,30.8,.5);[-3,3].forEach(o=>{const m=makeMan(col),p=at(d+o,29.3);m.position.set(p.x,p.y,p.z);m.rotation.y=Math.PI-p.h;scene.add(m)})});
 const screenG=new T.BoxGeometry(.8,.5,.08),screenM=new T.MeshBasicMaterial({toneMapped:false,map:tex(128,80,q=>{q.fillStyle='#0b1420';q.fillRect(0,0,128,80);
  ['#39e07a','#35d6e8'].forEach((c,n)=>{q.strokeStyle=c;q.lineWidth=2;q.beginPath();for(let x=6;x<=122;x+=8)q.lineTo(x,14+n*20+Math.random()*14);q.stroke()});
  for(let i=0;i<8;i++){q.fillStyle=i%3?'#35d6e8':'#f2b705';const h=6+Math.random()*16;q.fillRect(8+i*15,76-h,9,h)}})});
