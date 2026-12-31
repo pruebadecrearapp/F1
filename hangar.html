@@ -93,7 +93,7 @@ button:disabled{opacity:.4}
 <script src="hangar-map.js?v=4"></script>
 <script>
 const T=THREE,$=id=>document.getElementById(id);
-const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.5));document.body.prepend(R.domElement);
+const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;document.body.prepend(R.domElement);
 const S=new T.Scene();S.background=new T.Color('#8bc5e9');
 const skyCanvas=document.createElement('canvas');skyCanvas.width=1024;skyCanvas.height=512;
 const skyCtx=skyCanvas.getContext('2d'),skyGradient=skyCtx.createLinearGradient(0,0,0,512);
@@ -107,7 +107,7 @@ skyDome.position.set(68,0,-78);skyDome.frustumCulled=false;skyDome.renderOrder=-
 const C=new T.PerspectiveCamera(70,1,.1,700);C.rotation.order='YXZ';
 function size(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}addEventListener('resize',size);size();
 S.add(new T.HemisphereLight('#e3efff','#6e665a',.82));
-const sun=new T.DirectionalLight('#ffe8c2',.65);sun.position.set(10,20,5);S.add(sun);
+const sun=new T.DirectionalLight('#ffe8c2',.65);sun.position.set(10,20,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-250,right:250,top:250,bottom:-250,near:.5,far:500});sun.shadow.bias=-.0001;sun.shadow.normalBias=.02;sun.shadow.camera.updateProjectionMatrix();S.add(sun);
 const spot=new T.PointLight('#fff',.6,14);spot.position.set(24,4.5,-14);S.add(spot);
 const M=(c,r=.5,m=0,o=1)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,transparent:o<1,opacity:o});
 const carbon=M('#25282d',.45,.2),alu=M('#c3c8ce',.35,.8),rubber=M('#111214',.9),glass=M('#bfe3ff',.1,0,.18),wall=M('#3a3f46',.8),acc=M('#f2c200',.4),white=M('#eee'),red=M('#c8372d');
@@ -123,7 +123,14 @@ function makeMan(col){
   ball(.125,suit,n*.31,1.45);cyl(.088,.07,.6,suit,n*.4,1.15,0,n*.15);cyl(.092,.092,.07,white,n*.385,1.25,0,n*.15);ball(.085,dark,n*.45,.82)});
  cyl(.31,.22,.66,suit,0,1.21,0).scale.z=.65;cyl(.232,.232,.09,dark,0,.91,0).scale.z=.68;B(.09,.46,.02,white,0,1.25,.19);cyl(.09,.11,.13,dark,0,1.59,0);
  ball(.27,white,0,1.85);ball(.273,suit,0,1.87).scale.set(.3,1,1.01);
- a(new T.SphereGeometry(.282,18,6,Math.PI/2-1,2,1.2,.62),visor,0,1.85,0);return o
+ a(new T.SphereGeometry(.282,18,6,Math.PI/2-1,2,1.2,.62),visor,0,1.85,0);
+ const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=128;
+ const shadowCtx=shadowCanvas.getContext('2d'),shadowGradient=shadowCtx.createRadialGradient(64,64,4,64,64,62);
+ shadowGradient.addColorStop(0,'rgba(0,0,0,.55)');shadowGradient.addColorStop(.55,'rgba(0,0,0,.32)');shadowGradient.addColorStop(1,'rgba(0,0,0,0)');
+ shadowCtx.fillStyle=shadowGradient;shadowCtx.fillRect(0,0,128,128);
+ const contactShadow=new T.Mesh(new T.PlaneGeometry(1.8,1.1),new T.MeshBasicMaterial({map:new T.CanvasTexture(shadowCanvas),transparent:true,depthWrite:false,side:T.DoubleSide}));
+ contactShadow.rotation.x=-Math.PI/2;contactShadow.position.y=.02;contactShadow.renderOrder=1;contactShadow.raycast=()=>{};o.add(contactShadow);
+ o.userData.contactShadow=contactShadow;o.traverse(p=>{if(p.isMesh)p.castShadow=true});contactShadow.castShadow=false;return o
 }
 // coordenadas del plano: x al Este, y altura, n al Norte
 function mesh(g,p,m,x,y,n){const o=new T.Mesh(g,m);o.position.set(x,y,-n);p.add(o);return o}
@@ -131,7 +138,7 @@ const box=(p,w,h,d,m,x,y,n)=>mesh(new T.BoxGeometry(w,h,d),p,m,x,y,n);
 const cyl=(p,r,h,m,x,y,n,ax)=>{const o=mesh(new T.CylinderGeometry(r,r,h,20),p,m,x,y,n);if(ax=='x')o.rotation.z=Math.PI/2;if(ax=='n')o.rotation.x=Math.PI/2;return o};
 function rod(p,a,b,m){const A=new T.Vector3(a[0],a[1],-a[2]),B=new T.Vector3(b[0],b[1],-b[2]),o=new T.Mesh(new T.CylinderGeometry(.03,.03,A.distanceTo(B),6),m);o.position.copy(A).add(B).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),B.sub(A).normalize());p.add(o)}
 const map=window.GPHangarMap.create({T,S,M,mesh,box,cyl,carbon,alu,rubber,glass,wall,acc,white,red,TEAM_NAMES,TEAM_COL,sign});
-const {SLOT_POS,gymSites,parkedCars,updateHangars}=map;
+const {SLOT_POS,parkedCars,updateHangars}=map;
 // monoplaza
 const carPaint=M(TEAM_COL[0],.3,.35),enginePaint=M('#888',.3,.4),car=new T.Group();car.position.set(24,.3,-14);S.add(car);
 box(car,3,.35,.7,carPaint,-.1,.45,0).userData.parkedTeamPaint=1;
@@ -321,8 +328,7 @@ const near=(s,x,z,r)=>x+r>s[0]&&x-r<s[1]&&r-z>s[2]&&-z-r<s[3];
 const blocked=(x,z)=>SOL.some(s=>near(s,x,z,.35)&&s[5]>walker.y+.45&&s[4]<walker.y+1.7);
 const inPerimeter=(x,z)=>{const a=(x-68)/102,b=(-z-78)/157;return a*a+b*b<=1};
 const carBlocked=(x,z)=>SOL.some(s=>near(s,x,z,1.7)&&s[5]>.35&&s[4]<1.5)
- ||parkedCars.some(g=>Math.abs(x-g.position.x)<2.5&&Math.abs(z-g.position.z)<2.5)
- ||gymSites.some(([gx,gz])=>Math.abs(x-gx)<2.1&&Math.abs(z-gz)<1.7);
+ ||parkedCars.some(g=>Math.abs(x-g.position.x)<2.5&&Math.abs(z-g.position.z)<2.5);
 const floorAt=()=>SOL.reduce((f,s)=>near(s,walker.x,walker.z,.2)&&s[5]<=walker.y+.45&&s[5]>f?s[5]:f,0);
 function stopDriving(){
  if(!driveMode)return;
@@ -515,7 +521,7 @@ if(walker.y>floor+.001||walker.vy){walker.vy-=20*dt;walker.y+=walker.vy*dt;if(wa
 if(f||r){free=true;const len=Math.hypot(f,r),k=dt*6/len,dx=-Math.sin(yaw)*f+Math.cos(yaw)*r,dz=-Math.cos(yaw)*f-Math.sin(yaw)*r;
  const nx=walker.x+dx*k;if(inPerimeter(nx,walker.z)&&!blocked(nx,walker.z))walker.x=nx;const nz=walker.z+dz*k;if(inPerimeter(walker.x,nz)&&!blocked(walker.x,nz))walker.z=nz;if(!locked)walker.th=Math.atan2(dx,dz)}
 if(locked)walker.th=Math.PI+yaw;
-if(pilot){pilot.position.set(walker.x,walker.y,walker.z);pilot.rotation.y=walker.th}
+if(pilot){pilot.position.set(walker.x,walker.y,walker.z);pilot.rotation.y=walker.th;pilot.userData.contactShadow.position.y=floorAt()-walker.y+.02}
 const fx=-Math.sin(yaw),fz=-Math.cos(yaw),targetPos=new T.Vector3(walker.x-fx*4,2.7+walker.y,walker.z-fz*4),targetLook=new T.Vector3(fx*3,1.2+walker.y,fz*3),ease=1-Math.exp(-18*dt);
 if(snapCamera){camPos.set(targetPos.x-walker.x,targetPos.y,targetPos.z-walker.z);camLook.copy(targetLook);snapCamera=false}else{camPos.lerp(new T.Vector3(targetPos.x-walker.x,targetPos.y,targetPos.z-walker.z),ease);camLook.lerp(targetLook,ease)}
 C.position.set(walker.x+camPos.x,camPos.y,walker.z+camPos.z);C.lookAt(walker.x+camLook.x,camLook.y,walker.z+camLook.z)}
