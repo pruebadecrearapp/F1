@@ -503,9 +503,9 @@ function draw(now){
  sync(MESH,walk?[park('yo',cfg.color,cfg,team),...lobby.filter(q=>!q.on).map((q,i)=>park('p'+i,(q.c>>>0)%8,q.cf,(q.t>>>0)%8)),...others]:[{...me,id:'yo',c:cfg.color,cf:{...cfg,gomas:me.tyre??cfg.gomas},brk:K.b&&me.v>.5,y:me.pitT>0?.3*Math.sin(Math.PI*me.pitT/me.pitDur):0},...rivals],makeCar);
  sync(MEN,walk?[{...walk,id:'yo',c:cfg.color},...walkers]:walkers,makeMan);
  flags.forEach((f,i)=>f.rotation.y+=Math.sin(now/180+i)*.02);
- const w=walk||me,p=at(w.d,w.x),h=p.h+(walk?walk.yaw:camTurn()),fx=Math.cos(h),fz=Math.sin(h),s=walk?0:Math.min(1,me.v/85),back=walk?4:cam?-.25:9,far=walk?3:14;
- const eye=walk||cam?{x:p.x-fx*back,z:p.z-fz*back}:at(me.d-back*Math.cos(camAng),Math.max(-11,Math.min(me.x>13?21:11,me.x-back*Math.sin(camAng)))),jy=walk?walk.y*.6:0,
- mode=walk?'w':cam?'1':'3',dt=Math.min(.05,Math.max(0,(now-camT)/1000)),ease=k=>mode!=camMode?1:1-Math.exp(-k*dt);camT=now;
+const dt=Math.min(.05,Math.max(0,(now-camT)/1000)),mode=walk?'w':cam?'1':'3',ease=k=>mode!=camMode?1:1-Math.exp(-k*dt);camT=now;
+ const w=walk||me,p=at(w.d,w.x),h=p.h+(walk?walk.yaw:camTurn(dt)),fx=Math.cos(h),fz=Math.sin(h),s=walk?0:Math.min(1,me.v/85),back=walk?4:cam?-.25:9,far=walk?3:14;
+ const eye=walk||cam?{x:p.x-fx*back,z:p.z-fz*back}:at(me.d-back*Math.cos(camAng),Math.max(-11,Math.min(me.x>13?21:11,me.x-back*Math.sin(camAng)))),jy=walk?walk.y*.6:0;
  camPos.lerp(V.set(eye.x-p.x,(walk?2.7:cam?1.55:3.7)+jy,eye.z-p.z),ease(walk?18:cam?28:7));
  camLook.lerp(V.set(fx*far,(walk?1.2:cam?.8:1)+jy,fz*far),ease(walk?18:cam?28:10));
  camFov+=(60+32*s*s-camFov)*ease(4);camMode=mode;
@@ -527,7 +527,8 @@ function draw(now){
  txt(Math.round(v*3.6),108,52,42,'right','#fff',800);txt('km/h',114,52,13,'left','#9aa3b5');
  txt(back_?'R':v<1?'N':Math.min(8,1+(v/11|0)),196,52,30,'center',back_?'#ff5a5a':'#35d6e8',800);
  txt('VUELTA '+Math.max(1,Math.min(VUELTAS,1+Math.floor(me.d/LAP)))+'/'+VUELTAS,22,80,14);txt('P'+(1+rivals.filter(o=>o.d>me.d).length),212,81,19,'right','#ffd23f',800);
- g.fillStyle=drs?'#39e07a':slip?'#f2b705':'#2a2f3a';g.beginPath();g.roundRect(22,91,190,22,6);g.fill();txt(drs?'DRS ACTIVO':slip?'REBUFO · DRS DISPONIBLE':'DRS',117,106,12,'center',drs||slip?'#0b0d12':'#8b93a5',700);
+ const aeroLabel=Array.isArray(track.straightZones)&&track.straightZones.length?(drs?'MODO RECTA ACTIVO':slip?'REBUFO':'MODO CURVA'):(drs?'DRS ACTIVO':slip?'REBUFO · DRS DISPONIBLE':'DRS');
+ g.fillStyle=drs?'#39e07a':slip?'#f2b705':'#2a2f3a';g.beginPath();g.roundRect(22,91,190,22,6);g.fill();txt(aeroLabel,117,106,12,'center',drs||slip?'#0b0d12':'#8b93a5',700);
  if(me.pen)txt('PENALIZACIÓN +'+me.pen+' s',22,134,13,'left','#ff5a5a',700);
  card(10,H-134,232,124);top2(g,COL[cfg.color],{...cfg,gomas:me.tyre},46,H-66,.3);
  g.fillStyle=['#ff3b5c','#ffd23f','#ffffff','#2ec4ff'][me.tyre];g.beginPath();g.arc(30,H-118,10,0,7);g.fill();txt('SMHW'[me.tyre],30,H-113,13,'center','#0b0d12',800);
