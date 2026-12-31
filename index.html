@@ -354,6 +354,7 @@ const rubber=i=>{let k=0;for(let o=-3;o<4;o++)k+=Math.abs(CURV[(i+o+N)%N]);retur
  mul=new T.MeshBasicMaterial({vertexColors:true,side:2,blending:T.MultiplyBlending,transparent:true,depthWrite:false,fog:false,toneMapped:false});
 [[-3.4,-1],[-1,1.4]].forEach(([a,b])=>ribbon(a,b,.012,(i,x)=>x==-1?new T.Color().setScalar(1-rubber(i)):'#ffffff',mul,true));
 const paintM=lam(wearT),grassM=lam(grassT),gravelM=lam(gravelT);
+const terrainM=lam(grassT);
 // Terreno: una sola función de altura para la malla y los objetos
 const HS=P.map((p,i)=>[p[0],p[1],elevationAt(i*SEG)]),
  terrainH=(X,Z)=>{let hi=-99,lo=99;for(const[a,b,e]of HS){const r=Math.sqrt((X-a)*(X-a)+(Z-b)*(Z-b));hi=Math.max(hi,e-Math.max(0,r-14)*.5);lo=Math.min(lo,e+Math.max(0,r-24)*.5)}return Math.min(lo,Math.max(hi,0))};
