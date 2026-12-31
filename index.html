@@ -313,6 +313,23 @@ function minimap(){
  }
  g.strokeStyle='#111';g.lineWidth=2;bots.concat(others).forEach(o=>dot(o.d,COL[o.c],4));dot(me.d,COL[cfg.color],7);
 }
+const T=THREE,scene=new T.Scene(),camera=new T.PerspectiveCamera(60,innerWidth/innerHeight,.2,2500),
+ R=new T.WebGLRenderer({canvas:$('c3'),antialias:true,powerPreference:'high-performance'});
+R.toneMapping=T.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+scene.fog=new T.FogExp2('#CFE3F2',.0019);
+const hemi=new T.HemisphereLight('#CFE3F2','#6E7278',.72),sun=new T.DirectionalLight('#FFF4E0',.58);
+sun.shadow.camera.left=sun.shadow.camera.bottom=-60;sun.shadow.camera.right=sun.shadow.camera.top=60;
+sun.shadow.camera.near=1;sun.shadow.camera.far=260;sun.shadow.camera.updateProjectionMatrix();
+sun.shadow.bias=-.0005;sun.shadow.normalBias=.05;
+scene.add(hemi,sun,sun.target);
+const shade=o=>{if(!o.isMesh)return;const b=!!o.material?.isMeshBasicMaterial;o.castShadow=!b&&!o.userData.noCast;o.receiveShadow=!b};
+function fit(){
+ const w=innerWidth,h=innerHeight;
+ R.setPixelRatio(Math.min(devicePixelRatio||1,[1,1.5,2][QUAL]));
+ R.setSize(w,h,false);
+ camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+addEventListener('resize',fit);
 function at(d,x){const q=((d/SEG)%N+N)%N,i=q|0,f=q-i,a=P[(i+N-1)%N],b=P[i%N],c=P[(i+1)%N],e=P[(i+2)%N],
  sp=k=>.5*(2*b[k]+(c[k]-a[k])*f+(2*a[k]-5*b[k]+4*c[k]-e[k])*f*f+(3*b[k]-a[k]-3*c[k]+e[k])*f*f*f),
  dv=k=>.5*(c[k]-a[k]+2*(2*a[k]-5*b[k]+4*c[k]-e[k])*f+3*(3*b[k]-a[k]-3*c[k]+e[k])*f*f),h=Math.atan2(dv(1),dv(0)),d0=q*SEG,y=elevationAt(d0),grade=trackGrade(d0);
