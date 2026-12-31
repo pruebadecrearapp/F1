@@ -61,7 +61,10 @@ const RAW=[],M=CP.length/2,cp=i=>{const j=(i+M)%M*2;return[CP[j]*2.2,CP[j+1]*2.2
 for(let i=0;i<M;i++)for(let k=0;k<12;k++){const t=k/12,a=cp(i-1),b=cp(i),c=cp(i+1),d=cp(i+2);RAW.push([0,1].map(j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+(3*b[j]-a[j]-3*c[j]+d[j])*t*t*t)))}
 let P=resample(RAW);for(let r=0;r<5;r++)P=P.map((p,i)=>{const a=P[(i+P.length-1)%P.length],b=P[(i+1)%P.length];return[(a[0]+2*p[0]+b[0])/4,(a[1]+2*p[1]+b[1])/4]});P=resample(P);
 const N=P.length,LAP=N*SEG,D=P.map((p,i)=>{const a=P[(i+1)%N],b=P[(i+N-1)%N];return Math.atan2(a[1]-b[1],a[0]-b[0])}),
- CURV=D.map((h,i)=>{const e=D[(i+1)%N]-h;return Math.atan2(Math.sin(e),Math.cos(e))/SEG}),TR=CURV.map(k=>Math.min(5,Math.abs(k)/.0025));
+ CURV=D.map((_,i)=>{const e=D[(i+1)%N]-D[(i+N-1)%N];return Math.atan2(Math.sin(e),Math.cos(e))/(2*SEG)}),
+ TR=CURV.map(k=>Math.min(5,Math.abs(k)/.0025)),
+ lapFrac=d=>(((d/LAP)%1)+1)%1,
+ inRange=(f,[a,b])=>a<=b?(f>=a&&f<=b):(f>=a||f<=b);
 function elevationAt(d){
  const values=track.elevation,q=((((d/LAP)+elevationOffset)%1+1)%1)*values.length,i=Math.floor(q),f=q-i;
  const a=values[(i+values.length-1)%values.length],b=values[i],c=values[(i+1)%values.length],e=values[(i+2)%values.length];
