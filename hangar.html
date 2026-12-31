@@ -101,7 +101,7 @@ skyGradient.addColorStop(0,'#17345f');skyGradient.addColorStop(.45,'#4f9ed2');sk
 skyCtx.fillStyle=skyGradient;skyCtx.fillRect(0,0,8,512);
 const skyDome=new T.Mesh(new T.SphereGeometry(450,32,20),new T.MeshBasicMaterial({map:new T.CanvasTexture(skyCanvas),side:T.BackSide,depthWrite:false}));
 skyDome.position.set(68,0,-78);skyDome.frustumCulled=false;skyDome.renderOrder=-1000;skyDome.raycast=()=>{};S.add(skyDome);
-const C=new T.PerspectiveCamera(70,1,.1,150);C.rotation.order='YXZ';
+const C=new T.PerspectiveCamera(70,1,.1,700);C.rotation.order='YXZ';
 function size(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}addEventListener('resize',size);size();
 S.add(new T.HemisphereLight('#f4f7ff','#60656c',.85));
 const sun=new T.DirectionalLight('#fff',.45);sun.position.set(10,20,5);S.add(sun);

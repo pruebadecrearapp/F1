@@ -1,14 +1,24 @@
 window.GPHangarMap={create({T,S,M,mesh,box,cyl,carbon,alu,rubber,glass,wall,acc,white,red,TEAM_NAMES,TEAM_COL,sign}){
 const SLOT_POS=Array.from({length:8},(_,i)=>[i<4?24:112,[15,57,99,141][i%4]]);
 const shellBox=(p,w,h,d,m,x,y,n)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,-n);p.add(o);return o};
-const signTexture=(i)=>{const c=document.createElement('canvas');c.width=512;c.height=128;const q=c.getContext('2d');q.fillStyle='#171a1e';q.fillRect(0,0,512,128);q.fillStyle=TEAM_COL[i];q.fillRect(0,0,16,128);q.fillStyle='#fff';q.font='bold 35px system-ui';q.fillText(TEAM_NAMES[i],32,78,455);return new T.CanvasTexture(c)};
+const signTexture=(i)=>{const c=document.createElement('canvas');c.width=512;c.height=128;const q=c.getContext('2d'),ink=i===7?'#171a1e':'#fff';q.fillStyle=TEAM_COL[i];q.fillRect(0,0,512,128);q.fillStyle='#171a1e';q.fillRect(0,0,112,128);q.textBaseline='middle';q.textAlign='center';q.fillStyle='#fff';q.font='italic 900 72px system-ui';q.fillText('0'+(i+1),56,68,100);q.fillStyle=ink;q.font='900 44px system-ui';q.fillText(TEAM_NAMES[i],312,68,370);return new T.CanvasTexture(c)};
 const shellBase=new T.Group(),shellWall=M('#3a3f46',.8),shellRoof=M('#252a30',.55),shellSignBase=new T.MeshBasicMaterial({color:'#171a1e'});
 const shellWindow=new T.MeshBasicMaterial({color:'#9ed8f3',transparent:true,opacity:.3,side:T.DoubleSide,depthWrite:false});
 const shellSkylight=new T.MeshBasicMaterial({color:'#c5e9f8',transparent:true,opacity:.18,side:T.DoubleSide,depthWrite:false});
 shellBox(shellBase,48,.1,30,M('#596068',.55),0,-.05,0);
-for(const x of [-15,15])shellBox(shellBase,18,.35,30,shellRoof,x,6,0);
-shellBox(shellBase,12,.05,30,shellSkylight,0,6.14,0);
-for(const n of [-12,-6,0,6,12])shellBox(shellBase,12,.12,.18,alu,0,6.19,n);
+const arc=Array.from({length:17},(_,i)=>{const a=i/16*Math.PI;return[6+4*Math.sin(a),15*Math.cos(a)]});
+const vault=(x0,x1,m)=>{const v=[],ix=[];arc.forEach(([y,n],i)=>{v.push(x0,y,-n,x1,y,-n);if(i<16){const j=i*2;ix.push(j,j+1,j+2,j+1,j+3,j+2)}});const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();shellBase.add(new T.Mesh(g,m))};
+const merge=list=>{const v=[],nm=[];for(const src of list){const g=src.toNonIndexed();v.push(...g.attributes.position.array);nm.push(...g.attributes.normal.array)}const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(v,3));o.setAttribute('normal',new T.Float32BufferAttribute(nm,3));return o};
+const block=(w,h,d,x,y,n)=>new T.BoxGeometry(w,h,d).translate(x,y,-n);
+const rib=(x,r)=>new T.TubeGeometry(new T.CatmullRomCurve3(arc.map(([y,n])=>new T.Vector3(x,y+.05,-n))),32,r,6);
+const roofMat=M('#aab3be',.45,.4),gableMat=M('#59616c',.7);roofMat.side=gableMat.side=shellSkylight.side=T.DoubleSide;
+vault(-24,-6,roofMat);vault(6,24,roofMat);vault(-6,6,shellSkylight);
+shellBase.add(new T.Mesh(merge([-18,-12,-6,0,6,12,18].map(x=>rib(x,.12))),alu));
+const gable=new T.Shape();gable.moveTo(15,0);gable.absellipse(0,0,15,4,0,Math.PI,false);
+for(const x of [-24,24]){const o=new T.Mesh(new T.ShapeGeometry(gable,24),gableMat);o.position.set(x,6,0);o.rotation.y=Math.PI/2;shellBase.add(o)}
+const trim=new T.Mesh(merge([-24.15,24.15].flatMap(x=>[rib(x,.32),...[-14.8,-4.4,4.4,14.8].map(n=>block(.6,6,.7,x,3,n))])),acc);trim.userData.hangarAccent=1;shellBase.add(trim);
+const shade=document.createElement('canvas');shade.width=shade.height=128;{const q=shade.getContext('2d');q.shadowColor='rgba(0,0,0,.65)';q.shadowBlur=14;q.shadowOffsetX=128;q.fillRect(-112,16,96,96)}
+const shadow=new T.Mesh(new T.PlaneGeometry(62,40),new T.MeshBasicMaterial({map:new T.CanvasTexture(shade),transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=-.08;shellBase.add(shadow);
 for(const x of [-24,24])for(const n of [-9.5,9.5]){
  shellBox(shellBase,.3,3.15,11,shellWall,x,1.575,n);
  shellBox(shellBase,.3,.65,11,shellWall,x,5.475,n);
@@ -18,13 +28,15 @@ for(const x of [-24,24])for(const n of [-9.5,9.5]){
 shellBox(shellBase,48,3.4,.3,shellWall,0,1.7,15);
 shellBox(shellBase,20,3.4,.3,shellWall,-14,1.7,-15);shellBox(shellBase,20,3.4,.3,shellWall,14,1.7,-15);
 for(const x of [-24,24]){
- const stripe=shellBox(shellBase,.34,.24,14,acc,x,5.55,0);stripe.userData.hangarAccent=1;
- const plaque=new T.Mesh(new T.PlaneGeometry(10,2.4),shellSignBase);
- plaque.position.set(x+(x<0?-.18:.18),4.3,0);plaque.rotation.y=x<0?-Math.PI/2:Math.PI/2;plaque.userData.hangarSign=1;shellBase.add(plaque);
+ const stripe=shellBox(shellBase,.34,.3,30,acc,x,5.55,0);stripe.userData.hangarAccent=1;
+ const plaque=new T.Mesh(new T.PlaneGeometry(14,3.5),shellSignBase);
+ plaque.position.set(x+(x<0?-.4:.4),7.6,0);plaque.rotation.y=x<0?-Math.PI/2:Math.PI/2;plaque.userData.hangarSign=1;shellBase.add(plaque);
 }
 shellBox(shellBase,14,.24,.34,acc,0,5.55,-15).userData.hangarAccent=1;
 const shellSignMaterial=TEAM_NAMES.map((_,i)=>new T.MeshBasicMaterial({map:signTexture(i)}));
 const shellTeams=Array.from({length:8},(_,i)=>i),hangars=SLOT_POS.map(([x,n])=>{const g=shellBase.clone(true);g.position.set(x,0,-n);S.add(g);return g});
+const pit=merge([block(8,.02,.2,0,.055,3),block(8,.02,.2,0,.055,-3),block(.2,.02,6,-4,.055,0),block(.2,.02,6,4,.055,0),block(1,.02,6,-3,.055,0)]);
+hangars.forEach((g,i)=>{const o=new T.Mesh(pit,acc);o.position.x=SLOT_POS[i][0]<68?29.5:-29.5;o.userData.hangarAccent=1;g.add(o)});
 let parkedCars=[],parkedPaint=[];
 function updateHangars(activeTeam){
  const teams=[activeTeam,...Array.from({length:8},(_,i)=>i).filter(i=>i!==activeTeam)];
@@ -49,6 +61,10 @@ function makeOvalRoad(){
  const road=new T.Mesh(g,new T.MeshStandardMaterial({color:'#292d31',roughness:.95,side:T.DoubleSide}));S.add(road);
 }
 makeOvalRoad();
+{const kerbs=new T.InstancedMesh(new T.BoxGeometry(3.9,.08,.7),M('#ffffff',.8),320),o=new T.Object3D();let k=0;
+for(const side of [-4.3,4.3])for(let i=0;i<160;i++){const a=i/160*Math.PI*2,rx=88+side,rz=110+side,x=68+rx*Math.cos(a);if(Math.abs(x-68)<21)continue;
+ o.position.set(x,.03,-78+rz*Math.sin(a));o.rotation.y=Math.atan2(-rz*Math.cos(a),-rx*Math.sin(a));o.updateMatrix();kerbs.setMatrixAt(k,o.matrix);kerbs.setColorAt(k++,new T.Color(i%2?'#d93a2f':'#f4f1ea'))}
+kerbs.count=k;S.add(kerbs)}
 box(S,40,.04,232,M('#292d31',.95),68,.015,78);
 for(const x of [48,58,78,88])box(S,.12,.025,232,white,x,.045,78);
 for(let n=-32;n<=188;n+=8)box(S,.18,.025,3,acc,68,.05,n);
